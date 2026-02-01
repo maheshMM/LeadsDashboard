@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Admin Dashboard</title>
+
+  <!-- Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --bg2:#091427;
+
+      --text:#eaf0ff;
+      --muted:rgba(234,240,255,.62);
+      --muted2:rgba(234,240,255,.40);
+      --line:rgba(255,255,255,.10);
+      --underline:rgba(255,255,255,.55);
+
+      --cyan:#22b8cf;
+      --amber:#f0a500;
+      --green:#37d39a;
+
+      --card: rgba(255,255,255,.05);
+      --cardBorder: rgba(255,255,255,.12);
+      --field: rgba(255,255,255,.06);
+      --fieldBorder: rgba(255,255,255,.12);
+      --ok: rgba(55,211,154,.22);
+      --okBorder: rgba(55,211,154,.35);
+
+      --radius: 16px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+
+    body{
+      margin:0;
+      font-family:"Montserrat",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      font-size:21px;
+      color:var(--text);
+      background:var(--bg);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .wrap{
+      min-height:100vh;
+      padding:24px 16px 34px;
+      background:
+        radial-gradient(1000px 680px at 18% 0%, rgba(120,160,255,.10), transparent 55%),
+        radial-gradient(900px 640px at 115% 5%, rgba(0,220,255,.08), transparent 55%),
+        linear-gradient(180deg, var(--bg) 0%, #0a162b 45%, var(--bg2) 100%);
+    }
+    @media (min-width: 980px){
+      .wrap{ padding:52px 68px 56px; }
+    }
+
+    /* Header */
+    .top{ display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+    .mark{
+      width:34px; height:34px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:28px; font-weight:600; line-height:1;
+      opacity:.95; flex: 0 0 auto;
+    }
+    .brand{ font-size:28px; font-weight:500; margin:0; line-height:1.2; }
+
+    /* Tabs */
+    .tabs{ display:flex; gap:10px; margin: 10px 0 26px; flex-wrap:wrap; }
+    .tab-btn{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding:10px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:700;
+    }
+    .tab-btn.active{
+      background: rgba(255,255,255,.12);
+      border-color: rgba(255,255,255,.22);
+    }
+
+    /* KPI */
+    .kpi-grid{ display:grid; grid-template-columns:repeat(3,1fr); }
+    .kpi{ text-align:center; display:flex; flex-direction:column; align-items:center; }
+
+    .num{
+      font-size:76px;
+      font-weight:300;
+      letter-spacing:1px;
+      margin:0 0 26px;
+      line-height:1;
+      display:flex;
+      justify-content:center;
+    }
+    .label{
+      font-size:21px;
+      font-weight:400;
+      color:var(--muted);
+      margin:0;
+    }
+
+    .divider{
+      width:86%;
+      height:1px;
+      background:var(--line);
+      margin:54px auto 52px;
+    }
+
+    .section-title{
+      font-size:28px;
+      font-weight:700;
+      margin:0 0 16px;
+    }
+    .section-sub{
+      font-size:14px;
+      color:var(--muted2);
+      margin:0 0 40px;
+    }
+
+    .bottom-grid{ margin-top:10px; }
+    .kpi-bottom{ text-align:center; display:flex; flex-direction:column; align-items:center; }
+
+    .num-bottom{
+      font-size:64px;
+      font-weight:300;
+      letter-spacing:1px;
+      margin:0 0 18px;
+      line-height:1;
+      display:flex;
+      justify-content:center;
+    }
+
+    .metric{
+      position:relative;
+      display:inline-block;
+      font-size:26px;
+      font-weight:600;
+      padding-bottom:12px;
+      margin:0 auto;
+      max-width: 100%;
+      text-align:center;
+    }
+    .metric::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:0;
+      width:min(250px, 86vw);
+      height:2px;
+      background:var(--underline);
+    }
+    .c-cyan{ color:var(--cyan); }
+    .c-amber{ color:var(--amber); }
+    .c-green{ color:var(--green); }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      font-size:12px;
+      color: rgba(255,255,255,.75);
+      user-select:none;
+    }
+    .pill.btnlike{ cursor:pointer; }
+    .pill.btnlike:hover{ background: rgba(255,255,255,.10); }
+
+    .small{ font-size:12px; color:var(--muted2); }
+
+    /* Cards */
+    .card{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      border-radius: 16px;
+      padding:14px;
+    }
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:flex-end;
+      justify-content:space-between;
+      margin-bottom:12px;
+    }
+    .toolbar-left{ display:flex; flex-direction:column; gap:6px; }
+    .title2{ font-weight:800; font-size:16px; }
+    .controls{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+
+    .field{ display:flex; flex-direction:column; gap:6px; min-width: 200px; }
+    .field label{ font-size:12px; color:rgba(234,240,255,.40); }
+
+    input, select, textarea{
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding:10px 12px;
+      font: inherit;
+      font-size:13px;
+      outline:none;
+    }
+    textarea{ min-height: 38px; resize: vertical; }
+
+    .btn{
+      border:none;
+      border-radius:12px;
+      background: rgba(255,255,255,.12);
+      color: var(--text);
+      padding:10px 14px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:13px;
+    }
+    .btn.primary{
+      background: rgba(55,211,154,.22);
+      border:1px solid rgba(55,211,154,.35);
+    }
+
+    table{ width:100%; border-collapse:collapse; font-size:13px; }
+    th,td{
+      padding:10px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      vertical-align:top;
+      text-align:left;
+    }
+    th{
+      color:rgba(255,255,255,.70);
+      font-weight:800;
+      position:sticky;
+      top:0;
+      background: rgba(11,18,32,.92);
+      backdrop-filter: blur(8px);
+      z-index: 1;
+    }
+    .msg{ font-size:12px; color: rgba(255,255,255,.65); }
+
+    /* Mobile */
+    @media (max-width: 900px){
+      body{ font-size:18px; }
+      .kpi-grid{ grid-template-columns:1fr; gap:34px; }
+      .num{ font-size:64px; margin-bottom:14px; }
+      .label{ font-size:18px; }
+      .section-title{ font-size:22px; }
+      .num-bottom{ font-size:56px; margin-bottom:12px; }
+      .metric{ font-size:20px; }
+      .divider{ width:100%; margin:36px 0 34px; }
+      .field{ min-width: 160px; }
+    }
+
+    /* ===== ODOMETER ROLL (tight digits, centered) ===== */
+    .odo{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:.04em;             /* ✅ tighter so 44 becomes 44 (no visible spacing) */
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .02em;
+      line-height:1;
+    }
+    .odo .col{
+      position:relative;
+      width:0.72em;
+      height:1.05em;
+      overflow:hidden;
+
+      mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+    }
+    .odo .strip{
+      position:absolute;
+      left:0; top:0;
+      will-change: transform;
+      transform: translateY(0);
+      transition: transform var(--dur, 1400ms) cubic-bezier(.2,.9,.2,1);
+    }
+    .odo .cell{
+      height:1.05em;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .odo .col::after{
+      content:"";
+      position:absolute;
+      left:0; right:0;
+      top:0; bottom:0;
+      pointer-events:none;
+      background: radial-gradient(closest-side at 50% 55%, rgba(255,255,255,.10), transparent 70%);
+      opacity:.55;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="mark">❖</div>
+      <h1 class="brand">Admin Dashboard</h1>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabDashBtn" onclick="showTab('dash')">Dashboard</button>
+      <button class="tab-btn" id="tabCalBtn" onclick="showTab('calendar')">Leads Calendar</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <section id="tabDash">
+      <section class="kpi-grid">
+        <div class="kpi">
+          <div class="num" id="people_reached">0</div>
+          <p class="label">People Reached</p>
+        </div>
+        <div class="kpi">
+          <div class="num" id="lives_changed">0</div>
+          <p class="label">Lives Changed</p>
+        </div>
+        <div class="kpi">
+          <div class="num" id="conversion_rate">0</div>
+          <p class="label">Conversion Rate %</p>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <h2 class="section-title">Today’s&nbsp;&nbsp;Operational&nbsp;&nbsp;Pulse</h2>
+      <p class="section-sub">Live snapshot · updates automatically</p>
+
+      <section class="kpi-grid bottom-grid">
+        <div class="kpi kpi-bottom">
+          <div class="num-bottom" id="new_leads_today">0</div>
+          <p class="metric c-cyan">New Leads Today</p>
+        </div>
+        <div class="kpi kpi-bottom">
+          <div class="num-bottom" id="followups_pending">0</div>
+          <p class="metric c-amber">Follow-ups Pending</p>
+        </div>
+        <div class="kpi kpi-bottom">
+          <div class="num-bottom" id="joined_today">0</div>
+          <p class="metric c-green">Joined Today</p>
+        </div>
+      </section>
+
+      <div style="margin-top:18px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span class="pill">● <span id="liveState">Connecting live…</span></span>
+        <span class="pill btnlike" id="soundBtn" title="Tap once to enable bell sound">🔔 Enable Bell Sound</span>
+        <span class="small" id="liveTs"></span>
+      </div>
+    </section>
+
+    <!-- TAB 2 -->
+    <section id="tabCalendar" style="display:none;">
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="title2">Leads Calendar</div>
+            <div class="small">Pick a date → see leads scheduled for that date → edit → save back to Google Sheets.</div>
+          </div>
+
+          <div class="controls">
+            <div class="field">
+              <label>Follow-up Date</label>
+              <input type="date" id="datePick">
+            </div>
+
+            <div class="field">
+              <label>Status Filter</label>
+              <select id="statusPick">
+                <option value="">All</option>
+                <option value="New" selected>New</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Follow-up">Follow-up</option>
+                <option value="Joined">Joined</option>
+                <option value="Not Interested">Not Interested</option>
+              </select>
+            </div>
+
+            <button class="btn" onclick="refreshLeads(true)">Refresh</button>
+            <span class="msg" id="leadMsg">—</span>
+          </div>
+        </div>
+
+        <div style="overflow:auto; max-height: 68vh;">
+          <table id="leadsTable"></table>
+        </div>
+      </div>
+
+      <div class="small" style="margin-top:12px;">
+        Auto refresh: <span id="autoState">ON</span> · every <span id="autoEvery">15</span>s while this tab is open.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ===================== CONFIG =====================
+    const API_URL = "https://script.google.com/macros/s/AKfycbyT3-CRBf4pp3-CcimUYP02RTTfAS2-oVaOC_ka9bs1N1uCbvELBHO9u8u_2Znjn_ElWw/exec";
+    const REFRESH_MS_DASH = 10000;
+    const REFRESH_MS_CAL  = 15000;
+
+    const COL = {
+      id: "Lead_ID",
+      name: "Name",
+      phone: "Phone",
+      status: "Status",
+      next: "Next_Followup_Date",
+      count: "Followup_Count",
+      notes: "Notes",
+      enquiry: "Enquiry_DateTime",
+      joinedDate: "Joined_Date"
+    };
+
+    let activeTab = "dash";
+    let leadsCache = [];
+    let autoTimer = null;
+
+    const liveState = document.getElementById("liveState");
+    const liveTs = document.getElementById("liveTs");
+    const leadMsg = document.getElementById("leadMsg");
+    const autoState = document.getElementById("autoState");
+    const autoEvery = document.getElementById("autoEvery");
+    const soundBtn = document.getElementById("soundBtn");
+
+    // ===================== HELPERS =====================
+    function toYMD(d){
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth()+1).padStart(2,"0");
+      const dd = String(d.getDate()).padStart(2,"0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function normalizeToYMD(v){
+      if(!v) return "";
+      const s = String(v).trim();
+      if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d = new Date(s);
+      if(!isNaN(d.getTime())) return toYMD(d);
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if(m){
+        const a = parseInt(m[1],10), b = parseInt(m[2],10), y = parseInt(m[3],10);
+        return `${y}-${String(a).padStart(2,"0")}-${String(b).padStart(2,"0")}`;
+      }
+      return "";
+    }
+
+    function isTodayLike(v){
+      const today = new Date().toISOString().slice(0,10);
+      return String(v || "").slice(0,10) === today;
+    }
+
+    // ===================== SOUND (Stock-market opening bell style - synthesized) =====================
+    // Note: We cannot reproduce a trademarked "NYSE bell" recording.
+    // This is a custom synthesized bell-like chime (safe) that feels like an opening bell.
+    let audioEnabled = false;
+    let audioCtx = null;
+
+    function enableSound(){
+      if(audioEnabled) return;
+      try{
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioEnabled = true;
+        soundBtn.textContent = "🔔 Bell Sound ON";
+        bellChime(); // preview
+      }catch(e){
+        soundBtn.textContent = "🔇 Sound blocked";
+      }
+    }
+    soundBtn.addEventListener("click", enableSound);
+
+    function bellChime(){
+      if(!audioEnabled || !audioCtx) return;
+
+      const t0 = audioCtx.currentTime;
+
+      // A bell-ish sound: multiple inharmonic partials + long decay
+      const partials = [
+        { f: 440,  g: 0.20 },
+        { f: 554,  g: 0.12 },
+        { f: 660,  g: 0.10 },
+        { f: 880,  g: 0.08 },
+        { f: 990,  g: 0.06 },
+        { f: 1120, g: 0.05 },
+      ];
+
+      const master = audioCtx.createGain();
+      master.gain.setValueAtTime(0.0001, t0);
+      master.gain.exponentialRampToValueAtTime(0.55, t0 + 0.01);
+      master.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.8);
+      master.connect(audioCtx.destination);
+
+      // slight metallic brightness
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(160, t0);
+      hp.connect(master);
+
+      partials.forEach((p, idx) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(p.f, t0);
+
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(p.g, t0 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + (1.4 + idx*0.05));
+
+        osc.connect(g);
+        g.connect(hp);
+
+        osc.start(t0);
+        osc.stop(t0 + 2.0);
+      });
+
+      // soft mallet "strike" transient
+      const strike = audioCtx.createOscillator();
+      const strikeGain = audioCtx.createGain();
+      strike.type = "triangle";
+      strike.frequency.setValueAtTime(180, t0);
+
+      strikeGain.gain.setValueAtTime(0.0001, t0);
+      strikeGain.gain.exponentialRampToValueAtTime(0.25, t0 + 0.004);
+      strikeGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07);
+
+      strike.connect(strikeGain);
+      strikeGain.connect(master);
+
+      strike.start(t0);
+      strike.stop(t0 + 0.09);
+    }
+
+    // ===================== ODOMETER ENGINE (no leading zeros, tight digits) =====================
+    const __odoState = new Map();
+
+    function odoInit(el){
+      el.innerHTML = "";
+      const wrap = document.createElement("div");
+      wrap.className = "odo";
+      el.appendChild(wrap);
+      __odoState.set(el, { wrap, value:"" });
+      odoStatic(el, "0");
+    }
+
+    function odoStatic(el, val){
+      const st = __odoState.get(el);
+      const s = String(val ?? "");
+      st.wrap.innerHTML = "";
+      for(const ch of s){
+        st.wrap.appendChild(makeOdoCol(ch));
+      }
+      st.value = s;
+    }
+
+    function makeOdoCol(ch){
+      const col = document.createElement("div");
+      col.className = "col";
+
+      const strip = document.createElement("div");
+      strip.className = "strip";
+
+      for(let i=0;i<=9;i++){
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.textContent = String(i);
+        strip.appendChild(cell);
+      }
+
+      col.appendChild(strip);
+
+      const n = parseInt(ch,10);
+      setStrip(strip, Number.isFinite(n) ? n : 0, 0);
+      return col;
+    }
+
+    function setStrip(strip, digit, durationMs){
+      strip.style.setProperty("--dur", durationMs + "ms");
+      const y = -digit * 1.05; // must match .cell height
+      strip.style.transform = `translateY(${y}em)`;
+    }
+
+    async function odoSet(id, val, { dur=1700, stagger=140 } = {}){
+      const el = document.getElementById(id);
+      if(!el) return;
+
+      if(!__odoState.has(el)) odoInit(el);
+
+      const st = __odoState.get(el);
+      const raw = String(val ?? "0").trim();
+      const next = raw.length ? raw : "0";
+
+      // rebuild if length changed
+      if(st.value.length !== next.length){
+        odoStatic(el, st.value || "0");
+        st.value = st.value || "0";
+      }
+
+      // If still mismatch, rebuild to target length (keeps digits tight, centered)
+      if(st.value.length !== next.length){
+        odoStatic(el, next);
+        st.value = next;
+        return;
+      }
+
+      const cols = Array.from(st.wrap.children);
+      const old = st.value;
+
+      const tasks = [];
+      for(let i=0;i<next.length;i++){
+        if(old[i] === next[i]) continue;
+
+        const col = cols[i];
+        const strip = col.querySelector(".strip");
+        const target = parseInt(next[i],10) || 0;
+
+        tasks.push(new Promise(resolve=>{
+          setTimeout(()=>{
+            // ✅ play bell chime on any digit change (only if enabled)
+            if(audioEnabled) bellChime();
+            setStrip(strip, target, dur);
+            setTimeout(resolve, dur + 30);
+          }, i * stagger);
+        }));
+      }
+
+      await Promise.all(tasks);
+      st.value = next;
+    }
+
+    // ===================== TABS =====================
+    function showTab(which){
+      activeTab = which;
+      document.getElementById("tabDash").style.display = (which === "dash") ? "" : "none";
+      document.getElementById("tabCalendar").style.display = (which === "calendar") ? "" : "none";
+      document.getElementById("tabDashBtn").classList.toggle("active", which === "dash");
+      document.getElementById("tabCalBtn").classList.toggle("active", which === "calendar");
+
+      if(which === "calendar"){
+        ensureCalendarDefaults();
+        refreshLeads(true);
+        startAutoRefresh();
+      }else{
+        stopAutoRefresh();
+      }
+    }
+
+    function ensureCalendarDefaults(){
+      const dp = document.getElementById("datePick");
+      if(!dp.value) dp.value = toYMD(new Date());
+    }
+
+    document.getElementById("datePick").addEventListener("change", () => renderLeadsForSelected());
+    document.getElementById("statusPick").addEventListener("change", () => renderLeadsForSelected());
+
+    // ===================== DATA FETCH + KPI =====================
+    async function pullAndRender(){
+      try{
+        liveState.textContent = "Fetching…";
+
+        const res = await fetch(API_URL, { cache: "no-store" });
+        const rows = await res.json();
+        leadsCache = Array.isArray(rows) ? rows : [];
+
+        const peopleReached = leadsCache.length;
+        const livesChanged = leadsCache.filter(r => String(r[COL.status] || "").toLowerCase() === "joined").length;
+        const conversionRate = peopleReached ? Math.round((livesChanged / peopleReached) * 100) : 0;
+
+        const newLeadsToday = leadsCache.filter(r => isTodayLike(r[COL.enquiry])).length;
+        const todayYMD = toYMD(new Date());
+        const followupsPending = leadsCache.filter(r => normalizeToYMD(r[COL.next]) === todayYMD).length;
+
+        const joinedToday = leadsCache.filter(r => {
+          const statusJoined = String(r[COL.status] || "").toLowerCase() === "joined";
+          const jd = normalizeToYMD(r[COL.joinedDate]);
+          return statusJoined && (jd === todayYMD || isTodayLike(r[COL.joinedDate]));
+        }).length;
+
+        await odoSet("people_reached", peopleReached);
+        await odoSet("lives_changed", livesChanged);
+        await odoSet("conversion_rate", conversionRate);
+
+        await odoSet("new_leads_today", newLeadsToday);
+        await odoSet("followups_pending", followupsPending);
+        await odoSet("joined_today", joinedToday);
+
+        liveState.textContent = "Live connected";
+        liveTs.textContent = "Last update: " + new Date().toLocaleString();
+
+        if(activeTab === "calendar"){
+          leadMsg.textContent = `Loaded ${leadsCache.length} leads`;
+          renderLeadsForSelected();
+        }
+      }catch(err){
+        console.error(err);
+        liveState.textContent = "Offline";
+        liveTs.textContent = "";
+        if(activeTab === "calendar") leadMsg.textContent = "Failed to load leads";
+      }
+    }
+
+    // ===================== CALENDAR TAB =====================
+    function startAutoRefresh(){
+      stopAutoRefresh();
+      autoState.textContent = "ON";
+      const seconds = Math.floor(REFRESH_MS_CAL / 1000);
+      autoEvery.textContent = String(seconds);
+
+      autoTimer = setInterval(() => {
+        if(activeTab === "calendar") refreshLeads(false);
+      }, REFRESH_MS_CAL);
+    }
+
+    function stopAutoRefresh(){
+      if(autoTimer) clearInterval(autoTimer);
+      autoTimer = null;
+      autoState.textContent = "OFF";
+    }
+
+    async function refreshLeads(showLoading){
+      if(showLoading) leadMsg.textContent = "Loading leads…";
+      await pullAndRender();
+    }
+
+    function renderLeadsForSelected(){
+      const dateVal = document.getElementById("datePick").value;
+      const statusVal = document.getElementById("statusPick").value;
+
+      const filtered = leadsCache.filter(r => {
+        const next = normalizeToYMD(r[COL.next]);
+        const dateMatch = dateVal ? (next === dateVal) : true;
+
+        const s = String(r[COL.status] || "");
+        const statusMatch = statusVal ? (s.toLowerCase() === statusVal.toLowerCase()) : true;
+
+        return dateMatch && statusMatch;
+      });
+
+      buildLeadsTable(filtered, dateVal, statusVal);
+    }
+
+    function buildLeadsTable(rows, dateVal, statusVal){
+      const table = document.getElementById("leadsTable");
+
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th style="min-width:110px;">Lead_ID</th>
+            <th style="min-width:180px;">Name</th>
+            <th style="min-width:140px;">Phone</th>
+            <th style="min-width:150px;">Status</th>
+            <th style="min-width:170px;">Next Follow-up</th>
+            <th style="min-width:140px;">Followup Count</th>
+            <th style="min-width:260px;">Notes</th>
+            <th style="min-width:120px;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${
+            rows.length
+              ? rows.map(r => rowHTML(r)).join("")
+              : `<tr><td colspan="8" style="color:rgba(255,255,255,.55); padding:18px;">
+                   No leads found for ${dateVal || "any date"} ${statusVal ? ("(" + statusVal + ")") : ""}.
+                 </td></tr>`
+          }
+        </tbody>
+      `;
+    }
+
+    function rowHTML(r){
+      const safe = (x) => (x ?? "").toString().replaceAll('"','&quot;');
+
+      const leadId = safe(r[COL.id]);
+      const name = safe(r[COL.name]);
+      const phone = safe(r[COL.phone]);
+      const status = safe(r[COL.status]);
+      const next = normalizeToYMD(r[COL.next]);
+      const count = safe(r[COL.count]);
+      const notes = safe(r[COL.notes]);
+
+      return `
+        <tr data-id="${leadId}">
+          <td>${leadId}</td>
+          <td><input data-k="${COL.name}" value="${name}"></td>
+          <td><input data-k="${COL.phone}" value="${phone}"></td>
+          <td>
+            <select data-k="${COL.status}">
+              ${opt("New", status)}
+              ${opt("Contacted", status)}
+              ${opt("Follow-up", status)}
+              ${opt("Joined", status)}
+              ${opt("Not Interested", status)}
+            </select>
+          </td>
+          <td><input type="date" data-k="${COL.next}" value="${next}"></td>
+          <td><input data-k="${COL.count}" value="${count}"></td>
+          <td><textarea data-k="${COL.notes}">${notes}</textarea></td>
+          <td>
+            <button class="btn primary" onclick="saveLead('${leadId}')">Save</button>
+          </td>
+        </tr>
+      `;
+    }
+
+    function opt(v, current){
+      const sel = (String(v).toLowerCase() === String(current || "").toLowerCase()) ? "selected" : "";
+      return `<option ${sel} value="${v}">${v}</option>`;
+    }
+
+    // ===================== SAVE (POST) =====================
+    async function saveLead(leadId){
+      const tr = document.querySelector(`tr[data-id="${CSS.escape(leadId)}"]`);
+      if(!tr){
+        leadMsg.textContent = "Row not found";
+        return;
+      }
+
+      const payload = { Lead_ID: leadId };
+      tr.querySelectorAll("[data-k]").forEach(el => {
+        payload[el.dataset.k] = el.value;
+      });
+
+      leadMsg.textContent = "Saving…";
+
+      try{
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type":"application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if(!data.ok){
+          leadMsg.textContent = "Save failed: " + (data.error || "");
+          return;
+        }
+
+        leadMsg.textContent = "Saved ✅";
+        setTimeout(() => refreshLeads(false), 800);
+      }catch(err){
+        console.error(err);
+        leadMsg.textContent = "Network error while saving";
+      }
+    }
+
+    // ===================== STARTUP =====================
+    ensureCalendarDefaults();
+    pullAndRender();
+    setInterval(() => { if(activeTab === "dash") pullAndRender(); }, REFRESH_MS_DASH);
+  </script>
+</body>
+</html>
